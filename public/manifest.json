@@ -1,0 +1,21 @@
+{
+  "name": "Offline Smart MCQ Solver",
+  "short_name": "MCQ Solver",
+  "description": "PWA offline untuk mencari jawaban soal pilihan ganda dari bank soal, kunci, dan isi bab.",
+  "lang": "id",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b0f19",
+  "theme_color": "#00f3ff",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230b0f19'/%3E%3Cpath d='M110 150h292v42H110zM110 235h210v42H110zM110 320h292v42H110z' fill='%2300f3ff'/%3E%3Ccircle cx='380' cy='256' r='58' fill='%2300ff66'/%3E%3Cpath d='M354 257l18 18 38-48' fill='none' stroke='%230b0f19' stroke-width='20' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

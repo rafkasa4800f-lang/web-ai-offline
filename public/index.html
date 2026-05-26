@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Offline Smart MCQ Solver</title>
+  <meta name="description" content="PWA offline untuk mencari jawaban soal PG dari bank soal dan database materi bab." />
+  <meta name="theme-color" content="#00f3ff" />
+  <link rel="manifest" href="/manifest.json" />
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --panel: #151b29;
+      --panel2: #101624;
+      --cyan: #00f3ff;
+      --green: #00ff66;
+      --yellow: #ffd166;
+      --red: #ff477e;
+      --text: #eaffff;
+      --muted: #8ea3b8;
+      --border: rgba(0, 243, 255, 0.22);
+      --soft: rgba(255, 255, 255, 0.055);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(0, 243, 255, 0.13), transparent 32%),
+        radial-gradient(circle at bottom right, rgba(0, 255, 102, 0.09), transparent 30%),
+        var(--bg);
+      color: var(--text);
+    }
+
+    .wrap {
+      width: min(1180px, 100%);
+      margin: auto;
+      padding: 24px 16px 48px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 28px;
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      background: linear-gradient(145deg, rgba(21, 27, 41, 0.96), rgba(9, 14, 25, 0.96));
+      box-shadow: 0 0 40px rgba(0, 243, 255, 0.08);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(0, 243, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(rgba(0, 243, 255, 0.04) 1px, transparent 1px);
+      background-size: 34px 34px;
+      mask-image: linear-gradient(to bottom, #000, transparent);
+      pointer-events: none;
+    }
+
+    .hero > * { position: relative; z-index: 1; }
+
+    .badge {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      color: var(--green);
+      border: 1px solid rgba(0, 255, 102, 0.3);
+      background: rgba(0, 255, 102, 0.08);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    h1 {
+      margin: 16px 0 10px;
+      font-size: clamp(32px, 5vw, 54px);
+      line-height: 1.05;
+      letter-spacing: -1.4px;
+    }
+
+    h1 span {
+      color: var(--cyan);
+      text-shadow: 0 0 18px rgba(0, 243, 255, 0.45);
+    }
+
+    .subtitle {
+      max-width: 850px;
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: rgba(21, 27, 41, 0.88);
+      padding: 20px;
+      box-shadow: 0 0 34px rgba(0, 243, 255, 0.06);
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      color: var(--cyan);
+      font-size: 20px;
+    }
+
+    .focus-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    select, textarea, input {
+      width: 100%;
+      border: 1px solid rgba(0, 243, 255, 0.32);
+      border-radius: 16px;
+      outline: none;
+      color: var(--text);
+      background: #0e1422;
+      font-size: 15px;
+    }
+
+    select, input {
+      height: 46px;
+      padding: 0 13px;
+    }
+
+    textarea {
+      min-height: 310px;
+      resize: vertical;
+      padding: 16px;
+      line-height: 1.6;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 243, 255, 0.08);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      padding: 13px 18px;
+      border-radius: 15px;
+      font-weight: 900;
+      color: #001014;
+      background: linear-gradient(135deg, var(--cyan), var(--green));
+      box-shadow: 0 0 26px rgba(0, 243, 255, 0.22);
+      transition: transform .16s ease, opacity .16s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
+    button.secondary {
+      color: var(--text);
+      background: var(--panel2);
+      border: 1px solid rgba(0, 243, 255, 0.25);
+      box-shadow: none;
+    }
+
+    .status-list { display: grid; gap: 10px; }
+
+    .status-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px;
+      border-radius: 15px;
+      background: var(--soft);
+      border: 1px solid rgba(255,255,255,0.07);
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .status-value {
+      color: var(--green);
+      font-weight: 900;
+      text-align: right;
+    }
+
+    .flow {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .flow-step {
+      border: 1px solid rgba(0, 243, 255, 0.18);
+      border-radius: 20px;
+      background: rgba(16, 22, 36, 0.84);
+      padding: 18px;
+    }
+
+    .flow-step .num {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #001014;
+      background: var(--cyan);
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+
+    .flow-step h3 { margin: 0 0 8px; font-size: 17px; }
+    .flow-step p { margin: 0; color: var(--muted); line-height: 1.6; font-size: 14px; }
+
+    .result-zone {
+      margin-top: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .result-card {
+      border: 1px solid rgba(0, 243, 255, 0.18);
+      border-radius: 20px;
+      background: rgba(21, 27, 41, 0.88);
+      padding: 18px;
+    }
+
+    .result-card h2, .result-card h3 { margin: 0 0 12px; color: var(--cyan); }
+    .found { border-color: rgba(0, 255, 102, 0.34); background: rgba(0, 255, 102, 0.065); }
+    .not-found { border-color: rgba(255, 209, 102, 0.34); background: rgba(255, 209, 102, 0.055); }
+    .error-card { border-color: rgba(255, 71, 126, 0.34); background: rgba(255, 71, 126, 0.055); }
+
+    .answer-big {
+      margin: 8px 0;
+      font-size: clamp(28px, 4vw, 44px);
+      color: var(--green);
+      font-weight: 1000;
+      text-shadow: 0 0 20px rgba(0, 255, 102, 0.28);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .meta {
+      padding: 12px;
+      border-radius: 15px;
+      background: rgba(255,255,255,0.045);
+      border: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .meta small { display: block; color: var(--muted); margin-bottom: 6px; }
+    .meta strong { color: var(--text); }
+
+    .pill {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 243, 255, 0.28);
+      background: rgba(0, 243, 255, 0.07);
+      color: var(--cyan);
+      font-weight: 800;
+      font-size: 12px;
+      margin-right: 6px;
+      margin-bottom: 6px;
+    }
+
+    .pill.green { color: var(--green); border-color: rgba(0, 255, 102, 0.28); background: rgba(0, 255, 102, 0.08); }
+    .pill.yellow { color: var(--yellow); border-color: rgba(255, 209, 102, 0.28); background: rgba(255, 209, 102, 0.08); }
+    .pill.red { color: var(--red); border-color: rgba(255, 71, 126, 0.28); background: rgba(255, 71, 126, 0.08); }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 14px;
+      margin-top: 10px;
+    }
+
+    .compare-table th, .compare-table td {
+      padding: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    .compare-table th { color: var(--cyan); background: rgba(0, 243, 255, 0.05); }
+    .compare-table tr:last-child td { border-bottom: 0; }
+    .muted { color: var(--muted); line-height: 1.7; }
+    .warning { color: var(--yellow); }
+    .danger { color: var(--red); }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      margin-top: 28px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 900px) {
+      .top-grid, .flow, .meta-grid, .focus-panel { grid-template-columns: 1fr; }
+      .hero { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <span class="badge">Offline • PWA • Bank Soal First</span>
+      <h1>Offline Smart <span>MCQ Solver</span></h1>
+      <p class="subtitle">
+        Sistem membaca struktur <b>databbuku/mapel/bab/isi_bab.pdf, soal.pdf, kunci.txt</b>.
+        Saat soal dimasukkan, aplikasi mengecek bank soal dan kunci terlebih dahulu. Jika tidak ditemukan,
+        barulah mencari jawaban dari isi materi bab.
+      </p>
+    </section>
+
+    <section class="top-grid">
+      <section class="card">
+        <h2>Input Soal PG</h2>
+
+        <div class="focus-panel">
+          <div>
+            <label for="mapelSelect">Fokus Pelajaran</label>
+            <select id="mapelSelect">
+              <option value="auto">Auto Deteksi Pelajaran</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="searchMode">Urutan Pencarian</label>
+            <select id="searchMode">
+              <option value="auto">1. Soal + Kunci → 2. Isi Bab</option>
+              <option value="bank-only">Hanya Soal + Kunci</option>
+              <option value="bab-only">Hanya Isi Bab</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="questionInput">Tempel soal di sini</label>
+        <textarea id="questionInput" placeholder="Contoh:
+
+Apa kepanjangan dari ENIAC?
+A. Electronic Numerical Integrator and Computer
+B. Electronic Numerical Integer and Computer
+C. Electronic Number Integrator and Computer
+D. Electronic Numberical Integer and Celular
+E. Electronic Number Integer and Celular"></textarea>
+
+        <div class="actions">
+          <button id="searchBtn" type="button">Cari Jawaban</button>
+          <button id="clearBtn" class="secondary" type="button">Reset</button>
+          <button id="reloadBtn" class="secondary" type="button">Reload Database</button>
+        </div>
+      </section>
+
+      <aside class="card">
+        <h2>Status Database</h2>
+        <div class="status-list">
+          <div class="status-item">
+            <span>Koneksi</span>
+            <span class="status-value" id="connectionStatus">Mengecek...</span>
+          </div>
+          <div class="status-item">
+            <span>Service Worker</span>
+            <span class="status-value" id="swStatus">Mendaftarkan...</span>
+          </div>
+          <div class="status-item">
+            <span>Database</span>
+            <span class="status-value" id="databaseStatus">Memuat...</span>
+          </div>
+          <div class="status-item">
+            <span>Fokus Saat Ini</span>
+            <span class="status-value" id="focusStatus">Auto</span>
+          </div>
+        </div>
+        <p class="muted">
+          Setelah dibuka pertama kali, file inti aplikasi dan database akan disimpan ke cache browser.
+          Setelah itu aplikasi bisa tetap jalan saat offline.
+        </p>
+      </aside>
+    </section>
+
+    <section class="flow">
+      <div class="flow-step">
+        <div class="num">1</div>
+        <h3>Cek Soal + Kunci</h3>
+        <p>Soal input dicocokkan dengan soal dari file soal.pdf dan jawaban dari kunci.txt.</p>
+      </div>
+
+      <div class="flow-step">
+        <div class="num">2</div>
+        <h3>Kalau Ketemu</h3>
+        <p>Jawaban langsung diambil dari kunci. Output diberi status jawaban pasti dari bank soal.</p>
+      </div>
+
+      <div class="flow-step">
+        <div class="num">3</div>
+        <h3>Kalau Tidak Ketemu</h3>
+        <p>Sistem mencari opsi paling cocok dari isi_bab.pdf sesuai mapel dan bab yang paling relevan.</p>
+      </div>
+    </section>
+
+    <section id="result" class="result-zone"></section>
+
+    <footer>Offline Smart MCQ Solver — Static PWA untuk Vercel</footer>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "offline-smart-mcq-solver",
+  "version": "2.0.0",
+  "description": "Offline Smart MCQ Solver PWA statis dengan struktur databbuku/mapel/bab/isi_bab.pdf, soal.pdf, kunci.txt",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "convert": "node convert_pdf_to_json.js",
+    "build": "node convert_pdf_to_json.js",
+    "dev": "serve public",
+    "start": "serve public"
+  },
+  "dependencies": {
+    "pdf-parse": "^1.1.1",
+    "serve": "^14.2.4"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
